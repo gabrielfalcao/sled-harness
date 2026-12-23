@@ -1,11 +1,7 @@
 # sled-harness
 
 
+A work-in-progress harness for [sled](https://crates.io/crates/sled)
+with the goal of seamlessly store various datastructure types
 
-
-
-Generated via `cargo craft`:
-
-```shell
-[2026/12/23 13:44:45 UTC] '/Users/gabrielfalcao/.cargo/bin/cargo-craft' 'craft' -csma -d 'sled -F compression,mutex' -- 'sled-harness'
-```
+Written with TDD by fellow human practicing software craftsmanship: no A.I. agents involved
