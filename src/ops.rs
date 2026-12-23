@@ -1,0 +1,84 @@
+use std::{io::Read, sync::LazyLock};
+
+use iocore::Path;
+
+use crate::{Error, Result, sled};
+pub const DEFAULT_SUBPATH: &'static str = "core";
+pub trait PrimaryHarness<'k> {
+    fn set_db_path(&mut self, database_path: Option<String>) -> Result<()>;
+    fn get_db_path(&self) -> Result<Path>;
+    fn db(&mut self) -> Result<&crate::sled::Db>;
+    fn set_key(&mut self, key: &'k [u8], value: &'k [u8]) -> Result<()> {
+        let tree = self.db()?;
+        tree.insert(key.to_vec(), value.to_vec())?;
+        tree.flush()?;
+        Ok(())
+    }
+    fn get_key(&mut self, key: &'k [u8]) -> Result<Vec<u8>> {
+        let tree = self.db()?;
+        match tree.get(key)?.map(|i| i.to_vec()) {
+            Some(value) => Ok(value),
+            None => {
+                Err(Error::RuntimeError(format!("key not found: {key}", key = hex::encode(key))))
+            }
+        }
+    }
+    fn remove_key(&mut self, key: String) -> Result<()> {
+        let tree = self.db()?;
+        tree.remove(key.as_str())?;
+        tree.flush()?;
+        Ok(())
+    }
+}
+
+pub struct SledHarness {
+    database_path: Path,
+    tree: crate::sled::Db,
+}
+
+impl SledHarness {
+    pub fn new(database_path: Option<Path>) -> Result<SledHarness> {
+        let path = match dirs::data_local_dir().map(|p| Path::from(p)) {
+            Some(path) => path,
+            None => return Err(Error::RuntimeError(format!("failed to get data local dir"))),
+        };
+        let database_path = match &database_path {
+            Some(subpath) => path.join(subpath),
+            None => path.join(DEFAULT_SUBPATH),
+        };
+        let tree = crate::sled::open(&database_path)?;
+        Ok(SledHarness { database_path, tree })
+    }
+}
+
+impl<'k> PrimaryHarness<'k> for SledHarness {
+    fn set_db_path(&mut self, database_path: Option<String>) -> Result<()> {
+        self.tree.flush()?;
+
+        let data_path =
+            dirs::data_local_dir().map(|p| Path::from(p)).unwrap_or_else(|| Path::new("~/.sled"));
+        self.database_path = match &database_path {
+            Some(subpath) => data_path.join(subpath),
+            None => data_path.join(DEFAULT_SUBPATH),
+        };
+
+        self.tree = crate::sled::open(&self.database_path)?;
+        // self.tree = match sled::open(&self.database_path)? {
+        //     Some(db) => Some(db),
+        //     None => {
+        //         return Err(Error::RuntimeError(format!(
+        //             "failed to open database at {}",
+        //             &self.database_path
+        //         )));
+        //     }
+        // };
+        Ok(())
+    }
+    fn get_db_path(&self) -> Result<Path> {
+        Ok(self.database_path.clone())
+    }
+    fn db(&mut self) -> Result<&crate::sled::Db> {
+        let path = self.get_db_path()?;
+        Ok(&self.tree)
+    }
+}

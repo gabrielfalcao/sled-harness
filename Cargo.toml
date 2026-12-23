@@ -1,0 +1,51 @@
+[package]
+name = "sled-harness"
+version = "0.0.1"
+description = "sled-harness command-line"
+readme = "README.md"
+homepage = "https://crates.io/crates/sled-harness"
+license = "MIT OR Apache-2.0"
+edition = "2024"
+autoexamples = false
+autobenches = false
+# default-run = "sled-harness"
+
+# categories = [] # https://crates.io/category_slugs
+
+
+[package.metadata]
+targets = [
+    # "aarch64-apple-darwin",
+    # "x86_64-unknown-linux-gnu",
+    # "aarch64-unknown-linux-gnu",
+]
+
+[profile.release] # https://github.com/johnthagen/min-sized-rust
+strip = true  # Automatically strip symbols from the binary.
+opt-level = "z"  # Optimize for size. https://doc.rust-lang.org/cargo/reference/profiles.html#opt-level
+lto = true
+panic = "abort"
+codegen-units = 1
+# https://github.com/johnthagen/min-sized-rust?tab=readme-ov-file#remove-fmtdebug
+
+
+[lib]
+name = "sled_harness"
+path = "src/lib.rs"
+
+doctest = false
+bench = false
+
+
+[dependencies]
+clap = { version = "4.6.10", features = ["derive", "env", "string", "unicode", "wrap_help"] }
+dirs = "7.0.0"
+hex = { version = "0.4.3", features = ["serde"] }
+iocore = "3.2.0"
+serde = { version = "1.0.230", features = ["derive"] }
+sled = { version = "0.34.7", features = ["compression", "mutex"] }
+thiserror = "2.0.24"
+
+[dev-dependencies]
+k9 = "0.12.0"
+pretty_assertions = "1.4.1"
