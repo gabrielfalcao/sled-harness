@@ -12,6 +12,9 @@ pub enum Error {
     #[error("Sled Error {0}")]
     SledError(#[from] sled::Error),
 
+    #[error("Database Error {0}")]
+    DatabaseError(String),
+
     #[error("Runtime Error {0}")]
     RuntimeError(String),
 }

@@ -1,4 +1,4 @@
-use std::{io::Read, sync::LazyLock};
+use std::{collections::HashMap, io::Read, sync::LazyLock};
 
 use iocore::Path;
 use sanitation::SString;
@@ -11,6 +11,9 @@ pub trait PrimaryHarness<'k> {
     fn db(&mut self) -> Result<&crate::sled::Db>;
     fn set_key(&mut self, key: &'k [u8], value: &'k [u8]) -> Result<()> {
         let tree = self.db()?;
+        let skey = SString::new(key)
+            .safe()
+            .map_err(|e| Error::DatabaseError(format!("key is not a valid string")))?;
         tree.insert(key.to_vec(), value.to_vec())?;
         tree.flush()?;
         Ok(())
@@ -31,12 +34,29 @@ pub trait PrimaryHarness<'k> {
         tree.flush()?;
         Ok(())
     }
-}
-pub trait SecondaryHarness<'k>: PrimaryHarness<'k> {
-    fn push(&mut self, key: &'k [u8], value: &'k [u8]) -> Result<()>;
-    fn pop(&mut self, key: &'k [u8]) -> Result<()>;
-    fn list_values(&mut self, key: &'k [u8]) -> Result<()>;
-    fn list_keys(&mut self) -> Result<()>;
+    fn get_map(&mut self) -> Result<HashMap<Vec<u8>, Vec<u8>>> {
+        let db = self.db()?;
+        let mut result = HashMap::<Vec<u8>, Vec<u8>>::new();
+        for (key, value) in db
+            .iter()
+            .filter(|r| r.is_ok())
+            .map(|r| r.unwrap())
+            .map(|(key, value)| (key.to_vec(), value.to_vec()))
+        {
+            result.insert(key, value);
+        }
+        Ok(result)
+    }
+    fn list_keys(&mut self) -> Result<Vec<Vec<u8>>> {
+        let db = self.db()?;
+        let mut result = Vec::<Vec<u8>>::new();
+        for key in
+            db.iter().filter(|r| r.is_ok()).map(|r| r.unwrap()).map(|(key, _)| key.to_vec())
+        {
+            result.push(key);
+        }
+        Ok(result)
+    }
 }
 
 pub struct SledHarness {
