@@ -32,7 +32,7 @@ pub trait PrimaryHarness<'k> {
         Ok(())
     }
 }
-pub trait SecondaryHarness<'k>: PrimaryHarness {
+pub trait SecondaryHarness<'k>: PrimaryHarness<'k> {
     fn push(&mut self, key: &'k [u8], value: &'k [u8]) -> Result<()>;
     fn pop(&mut self, key: &'k [u8]) -> Result<()>;
     fn list_values(&mut self, key: &'k [u8]) -> Result<()>;
