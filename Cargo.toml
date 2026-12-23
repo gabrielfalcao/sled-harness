@@ -1,16 +1,20 @@
 [package]
 name = "sled-harness"
-version = "0.0.3"
+version = "0.0.4"
 description = "utility tools to manage sled embedded databases"
 readme = "README.md"
-homepage = "https://crates.io/crates/sled-harness"
+
 license = "MIT OR Apache-2.0"
 edition = "2024"
 autoexamples = false
 autobenches = false
-# default-run = "sled-harness"
+homepage = "https://crates.io/crates/sled-harness"
+documentation = "https://docs.rs/sled-harness"
+repository = "https://github.com/gabrielfalcao/sled-harness"
 
-# categories = [] # https://crates.io/category_slugs
+# keywords = ["color", "ansi", "unix", "system"]
+authors = ["Gabriel DeMoura <gabrielteratos@gmail.com>"]
+# categories = ["command-line-interface"]
 
 
 [package.metadata]
