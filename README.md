@@ -2,6 +2,7 @@
 
 
 A work-in-progress harness for [sled](https://crates.io/crates/sled)
-with the goal of seamlessly store various datastructure types
+with various utility tools to manage embedded databases.
 
-Written with TDD by fellow human practicing software craftsmanship: no A.I. agents involved
+Written with TDD (to the best of one's abilities) by fellow human
+practicing software craftsmanship: no A.I. agents involved
