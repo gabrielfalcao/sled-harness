@@ -1,6 +1,7 @@
 use std::{io::Read, sync::LazyLock};
 
 use iocore::Path;
+use sanitation::SString;
 
 use crate::{Error, Result, sled};
 pub const DEFAULT_SUBPATH: &'static str = "core";
@@ -18,14 +19,15 @@ pub trait PrimaryHarness<'k> {
         let tree = self.db()?;
         match tree.get(key)?.map(|i| i.to_vec()) {
             Some(value) => Ok(value),
-            None => {
-                Err(Error::RuntimeError(format!("key not found: {key}", key = hex::encode(key))))
-            }
+            None => Err(Error::RuntimeError(format!(
+                "key not found: {key}",
+                key = SString::new(key).safe().unwrap_or_else(|_| hex::encode(key))
+            ))),
         }
     }
-    fn remove_key(&mut self, key: String) -> Result<()> {
+    fn remove_key(&mut self, key: &[u8]) -> Result<()> {
         let tree = self.db()?;
-        tree.remove(key.as_str())?;
+        tree.remove(key)?;
         tree.flush()?;
         Ok(())
     }
