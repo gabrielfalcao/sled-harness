@@ -50,12 +50,18 @@ pub trait PrimaryHarness<'k> {
     fn list_keys(&mut self) -> Result<Vec<Vec<u8>>> {
         let db = self.db()?;
         let mut result = Vec::<Vec<u8>>::new();
-        for key in
-            db.iter().filter(|r| r.is_ok()).map(|r| r.unwrap()).map(|(key, _)| key.to_vec())
+        for key in db.iter().filter(|r| r.is_ok()).map(|r| r.unwrap()).map(|(key, _)| key.to_vec())
         {
             result.push(key);
         }
         Ok(result)
+    }
+    fn len(&mut self) -> Result<usize> {
+        let db = self.db()?;
+        Ok(db.iter().filter(|r| r.is_ok()).map(|r| r.unwrap()).map(|(_, _)| 1).count())
+    }
+    fn is_empty(&mut self) -> Result<bool> {
+        Ok(self.len()? == 0)
     }
 }
 

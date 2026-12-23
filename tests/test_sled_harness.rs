@@ -45,3 +45,17 @@ fn test_get_map() -> Result<()> {
 
     Ok(())
 }
+
+#[test]
+fn test_len() -> Result<()> {
+    let mut harness = SledHarness::new(Some(get_test_dir("test_len")?))?;
+    harness.set_key(b"key1", b"value1")?;
+    harness.set_key(b"chave2", b"valor2")?;
+    harness.set_key(b"key3", b"value3")?;
+
+    let result = harness.len()?;
+    assert_eq!(result, 3);
+    assert_eq!(harness.is_empty()?, false);
+
+    Ok(())
+}
